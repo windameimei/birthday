@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#150C2E;
+    --bg-soft:#241448;
+    --gold:#FFC857;
+    --pink:#FF6F91;
+    --cream:#FFF3D6;
+    --choco:#7A4A2B;
+    --text:#F3ECFF;
+    --text-dim:#B9AEDB;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:radial-gradient(circle at 50% 15%, var(--bg-soft), var(--bg) 70%);
+    color:var(--text);
+    font-family:'Poppins', sans-serif;
+    height:100vh;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .stage{
+    position:relative;
+    width:100%;
+    max-width:520px;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:32px;
+  }
+  .slide{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+    animation:fadeUp .6s ease both;
+  }
+  .slide.active{display:flex;}
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(18px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  h1,h2{ font-family:'Baloo 2', cursive; font-weight:800; line-height:1.2; }
+  #slide1 h1{ font-size:2.2rem; color:var(--gold); }
+  h2{ font-size:1.7rem; color:var(--pink); }
+  p{ color:var(--text-dim); font-size:.95rem; max-width:360px; }
+  .balloons{ font-size:2rem; letter-spacing:8px; }
+
+  .stars{ position:fixed; inset:0; z-index:-1; }
+  .star{ position:absolute; width:2px; height:2px; background:var(--text); border-radius:50%; opacity:.5; animation:twinkle 3s infinite ease-in-out; }
+  @keyframes twinkle{0%,100%{opacity:.15;} 50%{opacity:.85;}}
+
+  /* ===== kue tumpuk ===== */
+  .cakeStage{ display:flex; flex-direction:column-reverse; align-items:center; }
+  .tier{
+    position:relative;
+    border-radius:10px 10px 4px 4px;
+    opacity:0;
+    transform:scaleY(0);
+    transform-origin:bottom center;
+    transition:transform .55s cubic-bezier(.2,.8,.3,1.2), opacity .4s ease;
+  }
+  .tier.show{ opacity:1; transform:scaleY(1); }
+  .tier1{ width:190px; height:48px; background:var(--choco); }
+  .tier2{ width:150px; height:44px; background:var(--pink); }
+  .tier3{ width:108px; height:40px; background:var(--cream); }
+
+  .candles{ display:flex; gap:14px; justify-content:center; opacity:0; transition:opacity .4s ease; margin-top:6px; }
+  .candles.show{ opacity:1; }
+  .candle{ position:relative; width:8px; height:28px; background:linear-gradient(var(--gold), var(--pink)); border-radius:3px; }
+  .flame{
+    position:absolute; top:-14px; left:50%; transform:translateX(-50%);
+    width:10px; height:15px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    background:radial-gradient(circle at 50% 30%, #fff6cf, var(--gold) 60%, #ff7a45 100%);
+    animation:flicker 1.1s infinite ease-in-out;
+    transition:opacity .4s ease, transform .4s ease;
+  }
+  .flame.off{ opacity:0; transform:translateX(-50%) translateY(10px) scale(.3); }
+  @keyframes flicker{0%,100%{transform:translateX(-50%) scale(1) rotate(-2deg);} 50%{transform:translateX(-50%) scale(1.08) rotate(3deg);}}
+
+  /* ===== lirik ===== */
+  .lyrics{ display:flex; flex-direction:column; gap:10px; min-height:120px; justify-content:center; }
+  .lyric-line{ opacity:0; transform:translateY(8px); transition:opacity .5s ease, transform .5s ease; font-size:1.05rem; }
+  .lyric-line.show{ opacity:1; transform:translateY(0); }
+
+  /* ===== navigasi ===== */
+  .nav{ position:absolute; bottom:24px; display:flex; flex-direction:column; align-items:center; gap:12px; }
+  .dots{ display:flex; gap:8px; }
+  .dot{ width:8px; height:8px; border-radius:50%; background:var(--text-dim); opacity:.4; transition:.3s; }
+  .dot.active{ background:var(--gold); opacity:1; width:20px; border-radius:6px; }
+  .btns{ display:flex; gap:14px; }
+  button{
+    font-family:'Poppins', sans-serif;
+    font-weight:600; font-size:.82rem;
+    color:var(--bg); background:var(--gold);
+    border:none; padding:10px 20px; border-radius:999px;
+    cursor:pointer; transition:transform .15s ease;
+  }
+  button:hover{ transform:translateY(-2px); }
+  button.secondary{ background:transparent; color:var(--text); border:1px solid var(--text-dim); }
+
+  #musicBtn{ position:fixed; top:16px; right:16px; z-index:10; }
+
+  .confetti{ position:fixed; top:-10px; width:8px; height:14px; z-index:5; }
+  .confetti.fall{ animation:fall 2.4s ease-in forwards; }
+  @keyframes fall{
+    0%{opacity:1; transform:translateY(0) rotate(0deg);}
+    100%{opacity:1; transform:translateY(105vh) rotate(540deg);}
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<button id="musicBtn" class="secondary">▶ Putar Lagu</button>
+
+<div class="stage">
+
+  <div class="slide active" id="slide1">
+    <div class="balloons">🎈 🎉 🎈</div>
+    <h1>Untuk kamu, <span id="namaSlide1">Nama</span></h1>
+    <p>Ada sesuatu yang mau disampaikan buat kamu hari ini...</p>
+  </div>
+
+  <div class="slide" id="slide2">
+    <div class="cakeStage">
+      <div class="tier tier1" id="tier1"></div>
+      <div class="tier tier2" id="tier2"></div>
+      <div class="tier tier3" id="tier3"></div>
+    </div>
+    <div class="candles" id="candles">
+      <div class="candle"><div class="flame"></div></div>
+      <div class="candle"><div class="flame"></div></div>
+      <div class="candle"><div class="flame"></div></div>
+    </div>
+    <h2>Selamat Ulang Tahun!</h2>
+  </div>
+
+  <div class="slide" id="slide3">
+    <div style="font-size:2.2rem;">🌟 🙏 💫</div>
+    <p>Semoga panjang umur, sehat selalu, rejeki lancar,<br>dan semua impian kamu tercapai satu per satu.</p>
+  </div>
+
+  <div class="slide" id="slide4">
+    <div style="font-size:2rem;">🎶</div>
+    <div class="lyrics" id="lyrics"></div>
+  </div>
+
+  <div class="slide" id="slide5">
+    <div class="cakeStage" style="transform:scale(.9);">
+      <div class="tier tier1 show"></div>
+      <div class="tier tier2 show"></div>
+      <div class="tier tier3 show"></div>
+    </div>
+    <div class="candles show">
+      <div class="candle"><div class="flame" id="finalFlame1"></div></div>
+      <div class="candle"><div class="flame" id="finalFlame2"></div></div>
+      <div class="candle"><div class="flame" id="finalFlame3"></div></div>
+    </div>
+    <h2 id="finalText">HAPPY BIRTHDAY!</h2>
+    <p>Sekali lagi, semoga harimu penuh tawa dan kejutan menyenangkan.</p>
+    <button id="blowBtn">🕯️ Tiup Lilin</button>
+  </div>
+
+  <div class="nav">
+    <div class="dots" id="dots"></div>
+    <div class="btns">
+      <button class="secondary" id="prevBtn">‹ Kembali</button>
+      <button id="nextBtn">Lanjut ›</button>
+    </div>
+  </div>
+
+</div>
+
+<audio id="bgMusic" src="lagu_ultah.mp3" loop></audio>
+
+<script>
+  // ====== EDIT DI SINI ======
+  const NAMA = "Winda."; // ganti dengan nama orangnya
+  // ===========================
+
+  document.getElementById('namaSlide1').textContent = NAMA;
+  document.getElementById('finalText').textContent = `HAPPY BIRTHDAY ${NAMA.toUpperCase()}!`;
+
+  const LYRICS = [
+    "kue coklat balon warna warni",
+    "pesta hari ulang tahun ku",
+    "dimana pun kalian berada",
+    "ku kirimkan terimakasih"
+  ];
+
+  // bintang background
+  const starsContainer = document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.top = Math.random()*100 + 'vh';
+    s.style.animationDelay = Math.random()*3 + 's';
+    starsContainer.appendChild(s);
+  }
+
+  // navigasi slide
+  const slides = document.querySelectorAll('.slide');
+  const dotsContainer = document.getElementById('dots');
+  let current = 0;
+
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    dotsContainer.appendChild(d);
+  });
+  const dots = document.querySelectorAll('.dot');
+
+  function showSlide(i){
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = Math.max(0, Math.min(i, slides.length - 1));
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+    document.getElementById('prevBtn').style.visibility = current === 0 ? 'hidden' : 'visible';
+    document.getElementById('nextBtn').textContent = current === slides.length - 1 ? 'Ulangi ↻' : 'Lanjut ›';
+
+    if(current === 1) animateCake();
+    if(current === 3) animateLyrics();
+  }
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    if(current === slides.length - 1){ showSlide(0); }
+    else{ showSlide(current + 1); }
+  });
+  document.getElementById('prevBtn').addEventListener('click', () => showSlide(current - 1));
+  document.addEventListener('keydown', e => {
+    if(e.key === 'ArrowRight') showSlide(current + 1);
+    if(e.key === 'ArrowLeft') showSlide(current - 1);
+  });
+
+  // animasi kue tumpuk (dipanggil tiap slide2 dibuka)
+  function animateCake(){
+    const tiers = [document.getElementById('tier1'), document.getElementById('tier2'), document.getElementById('tier3')];
+    const candles = document.getElementById('candles');
+    tiers.forEach(t => t.classList.remove('show'));
+    candles.classList.remove('show');
+    tiers.forEach((t, i) => {
+      setTimeout(() => t.classList.add('show'), 200 + i * 550);
+    });
+    setTimeout(() => candles.classList.add('show'), 200 + tiers.length * 550 + 200);
+  }
+
+  // animasi lirik satu per satu (dipanggil tiap slide4 dibuka)
+  function animateLyrics(){
+    const container = document.getElementById('lyrics');
+    container.innerHTML = '';
+    LYRICS.forEach((line, i) => {
+      const div = document.createElement('div');
+      div.className = 'lyric-line';
+      div.textContent = line;
+      container.appendChild(div);
+      setTimeout(() => div.classList.add('show'), 300 + i * 900);
+    });
+  }
+
+  showSlide(0);
+
+  // musik
+  const music = document.getElementById('bgMusic');
+  const musicBtn = document.getElementById('musicBtn');
+  musicBtn.addEventListener('click', () => {
+    if(music.paused){
+      music.play();
+      musicBtn.textContent = '⏸ Jeda Lagu';
+    } else {
+      music.pause();
+      musicBtn.textContent = '▶ Putar Lagu';
+    }
+  });
+
+  // tiup lilin + confetti (slide 5)
+  document.getElementById('blowBtn').addEventListener('click', () => {
+    ['finalFlame1','finalFlame2','finalFlame3'].forEach(id => {
+      document.getElementById(id).classList.add('off');
+    });
+    const colors = ['#FFC857', '#FF6F91', '#F3ECFF', '#8B7FD6'];
+    for(let i=0;i<40;i++){
+      const c = document.createElement('div');
+      c.className = 'confetti fall';
+      c.style.left = Math.random()*100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random()*colors.length)];
+      c.style.animationDelay = Math.random()*0.5 + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3000);
+    }
+  });
+</script>
+</body>
+    </html>
